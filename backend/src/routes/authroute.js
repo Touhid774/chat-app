@@ -1,9 +1,8 @@
 import express, { Router } from "express";
+import { singup } from "../controller/authController.js";
 
 const router = express.Router();
-router.get("/signup", (req, res) => {
-  res.send("singup endpoint");
-});
+router.post("/signup", singup);
 router.get("/login", (req, res) => {
   res.send("login endpoint");
 });
