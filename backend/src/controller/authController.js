@@ -1,0 +1,50 @@
+import { generateToken } from "../lib/utils.js";
+import User from "../models/User.js";
+import bycript from "bcryptjs";
+export const singup = async (req, res) => {
+  const { fullName, email, password } = req.body;
+  try {
+    if (!fullName || !email || !password) {
+      return res.status(400).json({ message: "All field are required " });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ message: "Password must be 6 charecters" });
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: "Invalid email formate" });
+    }
+
+    const user = await User.findOne({ email });
+    if (user) {
+      return res
+        .status(400)
+        .json({ message: "Email already exist, enter new email" });
+    }
+    const salt = await bycript.genSalt(10);
+    const hashedPassword = await bycript.hash(password, salt);
+    const newUser = new User({
+      fullName,
+      email,
+      password: hashedPassword,
+    });
+
+    if (newUser) {
+      generateToken(newUser._id, res);
+      await newUser.save();
+
+      res.status(201).json({
+        _id: newUser._id,
+        fullName: newUser.fullName,
+        email: newUser.email,
+        profilePic: newUser.profilePic,
+      });
+    } else {
+      return res.status(400).json("Invalid user data");
+    }
+  } catch (error) {
+    console.log("signup errpr", error);
+    res.status(400).json({ message: "server error", error });
+  }
+};
