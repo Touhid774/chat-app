@@ -1,3 +1,5 @@
+import { sendEmailToClient } from "../emails/emailHandler.js";
+import { ENV } from "../lib/env.js";
 import { generateToken } from "../lib/utils.js";
 import User from "../models/User.js";
 import bycript from "bcryptjs";
@@ -36,6 +38,16 @@ export const singup = async (req, res) => {
 
       const savedUser = await newUser.save();
       generateToken(savedUser._id, res);
+
+      try {
+        await sendEmailToClient(
+          savedUser.email,
+          savedUser.fullName,
+          ENV.CLIENT_URL,
+        );
+      } catch (error) {
+        console.error("filed to send welcome email", error);
+      }
 
       res.status(201).json({
         _id: newUser._id,
