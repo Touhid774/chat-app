@@ -3,6 +3,7 @@ import { ENV } from "../lib/env.js";
 import { generateToken } from "../lib/utils.js";
 import User from "../models/User.js";
 import bycript from "bcryptjs";
+
 export const singup = async (req, res) => {
   const { fullName, email, password } = req.body;
   try {
@@ -62,4 +63,35 @@ export const singup = async (req, res) => {
     console.log("signup errpr", error);
     res.status(400).json({ message: "server error", error });
   }
+};
+
+export const loging = async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password are required" });
+  }
+  try {
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+    const isPasswordCorrect = await bycript.compare(password, user.password);
+    if (!isPasswordCorrect) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+    generateToken(user._id, res);
+    res.status(201).json({
+      _id: user._id,
+      fullName: user.fullName,
+      email: user.email,
+      profilePic: user.profilePic,
+    });
+  } catch (error) {
+    console.error("error in login controller", error);
+    return res.status(500).json({ message: "internal server error", error });
+  }
+};
+export const logout = async (_, res) => {
+  res.cookie("jwt", "", { maxAge: 0 });
+  return res.status(200).json({ message: "Logout successfully" });
 };
