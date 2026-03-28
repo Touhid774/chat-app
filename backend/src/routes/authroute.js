@@ -11,7 +11,7 @@ import { arcjetProtect } from "../middleware/arcjetMiddleware.js";
 const router = express.Router();
 router.use(arcjetProtect);
 router.post("/signup", singup);
-router.post("/login", arcjetProtect, loging);
+router.post("/login", loging);
 router.post("/logout", logout);
 router.put("/update-profile", protectRoute, updateProfile);
 router.get("/check", protectRoute, (req, res) =>
