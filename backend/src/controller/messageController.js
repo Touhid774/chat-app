@@ -5,7 +5,7 @@ import User from "../models/User.js";
 export const getAllContacts = async (req, res) => {
   try {
     const loggedInUser = req.user._id;
-    const filteredUser = await User.find({ id: { $ne: loggedInUser } }).select(
+    const filteredUser = await User.find({ _id: { $ne: loggedInUser } }).select(
       "-password",
     );
     res.status(200).json(filteredUser);
@@ -37,6 +37,19 @@ export const sendMessage = async (req, res) => {
     const senderId = req.user._id;
     const { text, image } = req.body;
     const { id: receiverId } = req.params;
+
+    if (!text || !image) {
+      return res.status(400).json({ message: "Text or image required" });
+    }
+    if (senderId.equals(receiverId)) {
+      return res
+        .status(400)
+        .json({ message: "You can not sent message yourself" });
+    }
+    const receiverExist = await User.exists({ _id: receiverId });
+    if (!receiverExist) {
+      return res.status(404).json({ message: "receiver not found" });
+    }
 
     let imageUrl;
     if (image) {
