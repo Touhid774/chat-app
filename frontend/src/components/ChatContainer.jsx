@@ -1,7 +1,58 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useChatStore } from "../store/useChatStore";
+import ChatHeader from "./ChatHeader";
+import NoChatsHistoryFound from "./NoChatsHistoryFound";
+import { useAuthStore } from "../store/useAuthStore";
+import MessageInput from "./MessageInput";
+import MessagesLoadingSkeleton from "./MessagesLoadingSkeleton";
 
 const ChatContainer = () => {
-  return <div></div>;
+  const { selectedUser, getMessagesByUserId, messages, isMessageLoading } =
+    useChatStore();
+  const { authUser } = useAuthStore();
+
+  useEffect(() => {
+    getMessagesByUserId(selectedUser._id);
+  }, [selectedUser, getMessagesByUserId]);
+  return (
+    <>
+      <ChatHeader />
+      <div className="flex-1 px-6 overflow-y-auto  py-8 ">
+        {messages.length > 0 && !isMessageLoading ? (
+          <div className=" max-w-3xl mx-auto space-x-6">
+            {messages.map((msg) => (
+              <div
+                key={msg._id}
+                className={` chat ${msg.senderId === authUser._id ? "chat-end" : " chat-start"}`}
+              >
+                <div
+                  className={`chat-bubble relative ${msg.senderId === authUser._id ? " bg-cyan-600 text-white" : " bg-slate-800 text-slate-200"}`}
+                >
+                  {msg.image && (
+                    <img
+                      src={msg.image}
+                      alt="shared"
+                      className=" rounded-lg h-48 object-cover"
+                    />
+                  )}
+                  {msg.text && <p className="mt-2">{msg.text}</p>}
+                  <p className=" text-xs flex gap-1 items-center mt-1 opacity-75 ">
+                    {new Date(msg.createdAt).toISOString().slice(11, 16)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : isMessageLoading ? (
+          <MessagesLoadingSkeleton />
+        ) : (
+          <NoChatsHistoryFound name={selectedUser.fullName} />
+        )}
+      </div>
+
+      <MessageInput />
+    </>
+  );
 };
 
 export default ChatContainer;
