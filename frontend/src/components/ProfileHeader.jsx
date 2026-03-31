@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
 import { useChatStore } from "../store/useChatStore";
 import { LogOutIcon, Volume2Icon, VolumeOffIcon } from "lucide-react";
@@ -16,7 +16,8 @@ const ProfileHeader = () => {
   const handleUploadImg = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    setSelectedImg(URL.createObjectURL(file));
+    const previewUrl = URL.createObjectURL(file);
+    +setSelectedImg(previewUrl);
 
     const formData = new FormData();
     formData.append("profilePic", file);
@@ -30,6 +31,11 @@ const ProfileHeader = () => {
   } else {
     toast.dismiss(toastId);
   }
+  useEffect(() => {
+    return () => {
+      if (selectedImg) URL.revokeObjectURL(selectedImg);
+    };
+  }, [selectedImg]);
 
   return (
     <div className=" p-6 border-b border-slate-700/50">
