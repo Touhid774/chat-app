@@ -21,7 +21,6 @@ const ProfileHeader = () => {
 
     const formData = new FormData();
     formData.append("profilePic", file);
-    setSelectedImg(URL.createObjectURL(file));
     await updateProfile(formData);
   };
   const toastId = "update-profile";
