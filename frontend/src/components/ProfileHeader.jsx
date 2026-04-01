@@ -25,16 +25,18 @@ const ProfileHeader = () => {
   };
   const toastId = "update-profile";
 
-  if (isUpdatingProfile) {
-    toast.loading("Profile Updating...", { id: toastId });
-  } else {
-    toast.dismiss(toastId);
-  }
   useEffect(() => {
     return () => {
       if (selectedImg) URL.revokeObjectURL(selectedImg);
     };
   }, [selectedImg]);
+  useEffect(() => {
+    if (isUpdatingProfile) {
+      toast.loading("Profile Updating...", { id: toastId });
+    } else {
+      toast.dismiss(toastId);
+    }
+  }, [toastId, isUpdatingProfile]);
 
   return (
     <div className=" p-6 border-b border-slate-700/50">
