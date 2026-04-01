@@ -1,4 +1,5 @@
 import cloudinary from "../lib/cloudinary.js";
+import { uploadToCloudinary } from "../lib/cloudinaryUploads.js";
 import Message from "../models/Messages.js";
 import User from "../models/User.js";
 
@@ -35,10 +36,11 @@ export const getMessagesByUserID = async (req, res) => {
 export const sendMessage = async (req, res) => {
   try {
     const senderId = req.user._id;
-    const { text, image } = req.body;
+    const { text } = req.body;
+    const image = req.file;
     const { id: receiverId } = req.params;
 
-    if (!text || !image) {
+    if (!text && !image) {
       return res.status(400).json({ message: "Text or image required" });
     }
     if (senderId.equals(receiverId)) {
@@ -53,7 +55,10 @@ export const sendMessage = async (req, res) => {
 
     let imageUrl;
     if (image) {
-      const uploadResponse = await cloudinary.uploader.upload(image);
+      const uploadResponse = await uploadToCloudinary(
+        req.file.buffer,
+        "chatImages",
+      );
       imageUrl = uploadResponse.secure_url;
     }
     const newMessage = new Message({
