@@ -36,11 +36,10 @@ const MessageInput = () => {
     const imageUrl = URL.createObjectURL(file);
     setPreviewImage(imageUrl);
     setSelectedFile(file);
-
-    // setPreviewImage(formData.get("chatImage"));
   };
   const handleRemoveImage = () => {
     setPreviewImage(null);
+    setSelectedFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
   return (

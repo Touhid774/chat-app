@@ -57,17 +57,19 @@ export const useChatStore = create((set, get) => ({
   sendMessage: async (messageData) => {
     const { selectedUser, messages } = get();
     const { authUser } = useAuthStore.getState();
+    const text = (messageData.get("text") || "").toString().trim();
+    const image = messageData.get("chatImage");
 
     const tempId = `temp-${Date.now()}`;
     const optimisticMessage = {
       _id: tempId,
       senderId: authUser._id,
       receiverId: selectedUser._id,
-      text: messageData.text,
-      image: messageData.image,
+      text,
+      image: image ? URL.createObjectURL(image) : null,
       createdAt: new Date().toISOString(),
     };
-    set((prev) => [...prev.messages, optimisticMessage]);
+    set((state) => ({ messages: [...state.messages, optimisticMessage] }));
     try {
       const res = await axiosInstance.post(
         `/messages/send/${selectedUser._id}`,
@@ -75,9 +77,13 @@ export const useChatStore = create((set, get) => ({
         { headers: { "Content-Type": "multipart/form-data" } },
       );
 
-      set({ messages: messages.concat(res.data) });
+      set((state) => ({
+        messages: state.messages.map((m) => (m._id === tempId ? res.data : m)),
+      }));
     } catch (error) {
-      set({ messages: messages });
+      set((state) => ({
+        messages: state.messages.filter((m) => m._id !== tempId),
+      }));
       console.log("Error in send Message", error);
       toast.error(error.response?.data?.message || "Something went wrong");
     }
