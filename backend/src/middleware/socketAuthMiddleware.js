@@ -4,10 +4,11 @@ import User from "../models/User.js";
 
 export const socketAuthMiddleware = async (socket, next) => {
   try {
-    const token = socket.handshake.headers.cookie
+    const cookieHeader = socket.handshake.headers.cookie;
+    const jwtCookie = cookieHeader
       ?.split("; ")
-      .find((row) => row.startsWith("jwt="))
-      .split("=")[1];
+      .find((row) => row.startsWith("jwt="));
+    const token = jwtCookie?.split("=")[1];
     if (!token) {
       console.log("socket connection rejected: no token provided");
       return next(new Error("Authentication error: no token provided"));

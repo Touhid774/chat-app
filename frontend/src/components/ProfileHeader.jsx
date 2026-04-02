@@ -17,7 +17,7 @@ const ProfileHeader = () => {
     const file = e.target.files[0];
     if (!file) return;
     const previewUrl = URL.createObjectURL(file);
-    +setSelectedImg(previewUrl);
+    setSelectedImg(previewUrl);
 
     const formData = new FormData();
     formData.append("profilePic", file);
