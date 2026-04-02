@@ -1,10 +1,12 @@
 import React, { useEffect } from "react";
 import UserLoadingSkeleton from "./UserLoadingSkeleton";
 import { useChatStore } from "../store/useChatStore";
+import { useAuthStore } from "../store/useAuthStore";
 
 const ContactLists = () => {
   const { getAllContact, allContacts, isUsersLoading, setSelectedUser } =
     useChatStore();
+  const { onlineUsers } = useAuthStore();
 
   useEffect(() => {
     getAllContact();
@@ -21,7 +23,9 @@ const ContactLists = () => {
           onClick={() => setSelectedUser(contact)}
         >
           <div className=" flex items-center gap-4">
-            <div className=" avatar online">
+            <div
+              className={`avatar ${onlineUsers.includes(contact._id) ? "online" : "offline"}`}
+            >
               <div className=" size-12 rounded-full">
                 <img
                   src={contact.profilePic || "avatar.png"}

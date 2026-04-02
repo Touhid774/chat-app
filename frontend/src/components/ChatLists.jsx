@@ -3,10 +3,12 @@ import { useChatStore } from "../store/useChatStore";
 import { useEffect } from "react";
 import UserLoadingSkeleton from "./UserLoadingSkeleton";
 import NoChatsFound from "./NoChatsFound";
+import { useAuthStore } from "../store/useAuthStore";
 
 const ChatLists = () => {
   const { getMyChatPartners, chats, isUsersLoading, setSelectedUser } =
     useChatStore();
+  const { onlineUsers } = useAuthStore();
 
   useEffect(() => {
     getMyChatPartners();
@@ -23,7 +25,9 @@ const ChatLists = () => {
           onClick={() => setSelectedUser(chat)}
         >
           <div className=" flex items-center gap-4">
-            <div className=" avatar online">
+            <div
+              className={`avatar ${onlineUsers.includes(chat._id) ? "online" : "offline"}`}
+            >
               <div className=" size-12 rounded-full">
                 <img
                   src={chat.profilePic || "avatar.png"}
