@@ -3,6 +3,7 @@ import useKeyboardSound from "../hooks/useKeyboardHooks";
 import { useChatStore } from "../store/useChatStore";
 import toast from "react-hot-toast";
 import { ImageIcon, SendIcon, XIcon } from "lucide-react";
+import { useAuthStore } from "../store/useAuthStore";
 
 const MessageInput = () => {
   const { playRaandomKeyStrokeSound } = useKeyboardSound();
@@ -13,6 +14,23 @@ const MessageInput = () => {
 
   const { isSoundEnabled, sendMessage } = useChatStore();
 
+  const typingTimoutRef = useRef(null);
+
+  const handleTypingMessage = (e) => {
+    setText(e.target.value);
+
+    if (isSoundEnabled) playRaandomKeyStrokeSound();
+
+    const socket = useAuthStore.getState().socket;
+    const selectedUser = useChatStore.getState().selectedUser;
+
+    socket.emit("typing", { receiverId: selectedUser._id });
+
+    if (typingTimoutRef.current) clearTimeout(typingTimoutRef.current);
+    typingTimoutRef.current = setTimeout(() => {
+      socket.emit("stopTyping", { receiverId: selectedUser._id });
+    }, 1000);
+  };
   const handdleSendMessage = (e) => {
     e.preventDefault();
     if (!text.trim() && !selectedFile) return;
@@ -71,10 +89,7 @@ const MessageInput = () => {
         <input
           type="text"
           value={text}
-          onChange={(e) => {
-            (setText(e.target.value),
-              isSoundEnabled && playRaandomKeyStrokeSound());
-          }}
+          onChange={handleTypingMessage}
           className=" flex-1 bg-slate-800/50 border text-slate-200 border-slate-700/20  rounded-lg py-2 px-4 "
           placeholder=" Type Your Message..."
         />

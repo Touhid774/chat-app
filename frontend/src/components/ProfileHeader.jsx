@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
 import { useChatStore } from "../store/useChatStore";
-import { LogOutIcon, Volume2Icon, VolumeOffIcon } from "lucide-react";
+import {
+  Edit2Icon,
+  LogOutIcon,
+  Volume2Icon,
+  VolumeOffIcon,
+} from "lucide-react";
 import clickSound from "/sounds/mouse-click.mp3";
 import toast from "react-hot-toast";
 

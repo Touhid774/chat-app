@@ -1,5 +1,6 @@
 import cloudinary from "../lib/cloudinary.js";
 import { uploadToCloudinary } from "../lib/cloudinaryUploads.js";
+import { getReceiverSocketId, io } from "../lib/socket.js";
 import Message from "../models/Messages.js";
 import User from "../models/User.js";
 
@@ -33,7 +34,7 @@ export const getMessagesByUserID = async (req, res) => {
   }
 };
 
-export const sendMessage = async (req, res) => {
+export const sendMessage = async (req, res, callback) => {
   try {
     const senderId = req.user._id;
     const { text } = req.body;
@@ -66,8 +67,16 @@ export const sendMessage = async (req, res) => {
       receiverId,
       text,
       image: imageUrl,
+      status: "sent",
     });
     await newMessage.save();
+
+    const receiverSocketId = getReceiverSocketId(receiverId);
+    console.log("Receiver socket IDs:", receiverSocketId);
+    receiverSocketId.forEach((socketId) =>
+      io.to(socketId).emit("newMessage", newMessage),
+    );
+    callback(newMessage, "sent");
     res.status(201).json(newMessage);
   } catch (error) {
     console.log("Error in sendMessage controller", error);

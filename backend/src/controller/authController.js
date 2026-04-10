@@ -102,7 +102,9 @@ export const updateProfile = async (req, res) => {
     const userId = req.user._id;
 
     if (!req.file) {
-      return res.status(400).json({ message: " profile picture are required" });
+      return res
+        .status(400)
+        .json({ message: " profile picture or full name is required" });
     }
 
     const updateResponse = await uploadToCloudinary(
@@ -111,8 +113,8 @@ export const updateProfile = async (req, res) => {
     );
     const updatedUser = await User.findByIdAndUpdate(
       userId,
+
       { profilePic: updateResponse.secure_url },
-      { new: true },
       { returnDocument: "after" },
     );
 
