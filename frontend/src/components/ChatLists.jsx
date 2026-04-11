@@ -11,9 +11,7 @@ const ChatLists = () => {
     chats,
     isUsersLoading,
     setSelectedUser,
-    selectedUser,
     messages,
-    subscribeToMessages,
   } = useChatStore();
   const { onlineUsers, authUser } = useAuthStore();
 
@@ -21,15 +19,12 @@ const ChatLists = () => {
     getMyChatPartners();
   }, [getMyChatPartners]);
 
-  useEffect(() => {
-    subscribeToMessages();
-  }, [subscribeToMessages]);
-
-  const unseenMessages = messages.filter(
-    (msg) => msg.status !== "seen" && msg.receiverId === authUser?._id,
-  ).length;
-
-  console.log("unseen", unseenMessages);
+  const unseenCountsByChat = messages.reduce((acc, msg) => {
+    if (msg.status === "seen" || msg.receiverId !== authUser?._id) return acc;
+    const partnerId = msg.senderId;
+    acc[partnerId] = (acc[partnerId] || 0) + 1;
+    return acc;
+  }, {});
 
   if (isUsersLoading) return <UserLoadingSkeleton />;
   if (chats.length === 0) return <NoChatsFound />;
@@ -55,9 +50,9 @@ const ChatLists = () => {
             <h2 className=" text-slate-200 font-medium truncate">
               {chat.fullName}
             </h2>
-            {unseenMessages > 0 && (
+            {unseenCountsByChat[chat._id] > 0 && (
               <div className="ml-auto bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded-full">
-                {unseenMessages}
+                {unseenCountsByChat[chat._id]}
               </div>
             )}
           </div>

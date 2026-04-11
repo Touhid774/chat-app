@@ -54,24 +54,27 @@ io.on("connection", (socket) => {
   });
   //message seen
   socket.on("seenMessage", async ({ messageId }) => {
-    if (!mongoose.Types.ObjectId.isValid(messageId)) {
-      return;
-    }
-    const msg = await Message.findByIdAndUpdate(
-      { _id: messageId },
-      { status: "seen" },
-      { returnDocument: "after" },
-    );
+    if (!mongoose.Types.ObjectId.isValid(messageId)) return;
 
-    if (!msg) return;
+    try {
+      const msg = await Message.findByIdAndUpdate(
+        { _id: messageId, receiverId: socket.userId, status: { $ne: "seen" } },
+        { status: "seen" },
+        { returnDocument: "after" },
+      );
 
-    const senderSocketIds = getReceiverSocketId(msg.senderId.toString());
-    senderSocketIds.forEach((socketId) => {
-      io.to(socketId).emit("messageStatusUpdated", {
-        messageId: msg._id.toString(),
-        status: "seen",
+      if (!msg) return;
+
+      const senderSocketIds = getReceiverSocketId(msg.senderId.toString());
+      senderSocketIds.forEach((socketId) => {
+        io.to(socketId).emit("messageStatusUpdated", {
+          messageId: msg._id.toString(),
+          status: "seen",
+        });
       });
-    });
+    } catch (error) {
+      console.log("error in seen message socket", error);
+    }
   });
 });
 

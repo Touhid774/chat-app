@@ -24,6 +24,8 @@ const MessageInput = () => {
     const socket = useAuthStore.getState().socket;
     const selectedUser = useChatStore.getState().selectedUser;
 
+    if (!socket || !selectedUser?._id) return;
+
     socket.emit("typing", { receiverId: selectedUser._id });
 
     if (typingTimoutRef.current) clearTimeout(typingTimoutRef.current);

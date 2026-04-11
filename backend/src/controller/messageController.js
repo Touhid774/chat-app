@@ -72,7 +72,6 @@ export const sendMessage = async (req, res, callback) => {
     await newMessage.save();
 
     const receiverSocketId = getReceiverSocketId(receiverId);
-    console.log("Receiver socket IDs:", receiverSocketId);
     receiverSocketId.forEach((socketId) =>
       io.to(socketId).emit("newMessage", newMessage),
     );

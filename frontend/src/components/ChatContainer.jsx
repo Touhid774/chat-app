@@ -91,20 +91,20 @@ const ChatContainer = () => {
                       <span className=" text-xs">
                         {msg.status === "sending" && "sending..."}
                         {msg.status === "sent" && (
-                          <p className=" flex items-end gap-1">
+                          <span className=" flex items-end gap-1">
                             sent{" "}
                             <span>
                               <Check className=" text-green-400 size-3" />
                             </span>
-                          </p>
+                          </span>
                         )}
                         {msg.status === "seen" && (
-                          <p className=" flex items-end gap-1">
+                          <span className=" flex items-end gap-1">
                             seen{" "}
                             <span>
                               <CheckCheck className=" text-green-400 size-3" />
                             </span>
-                          </p>
+                          </span>
                         )}
                       </span>
                     )}
