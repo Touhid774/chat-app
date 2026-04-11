@@ -20,6 +20,11 @@ const messageSchema = new mongoose.Schema(
     image: {
       type: String,
     },
+    status: {
+      type: String,
+      enum: ["sending", "sent", "seen"],
+      default: "sent",
+    },
   },
   { timestamps: true },
 );

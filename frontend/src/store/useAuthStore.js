@@ -81,8 +81,7 @@ export const useAuthStore = create((set, get) => ({
   },
   connectSocket: () => {
     const { authUser } = get();
-
-    if (!authUser) return;
+    if (!authUser || get().socket?.connected) return;
     const socket = io(BASE_URL, {
       withCredentials: true,
     });
@@ -90,6 +89,7 @@ export const useAuthStore = create((set, get) => ({
     socket.connect();
 
     set({ socket });
+    console.log("new user connected");
 
     socket.on("getOnlineUsers", (userIds) => {
       set({ onlineUsers: userIds });
@@ -97,6 +97,7 @@ export const useAuthStore = create((set, get) => ({
   },
 
   disConnectSocket: () => {
+    console.log("disConnectSocket called!");
     const { socket } = get();
     if (socket) {
       socket.disconnect();

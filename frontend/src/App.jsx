@@ -14,7 +14,6 @@ const App = () => {
     checkAuth();
   }, [checkAuth]);
 
-  console.log({ authUser });
   if (isCheckingAuth) return <PageLoading />;
   return (
     <div className=" min-h-screen bg-slate-900 relative flex items-center justify-center p-4 overflow-hidden">
