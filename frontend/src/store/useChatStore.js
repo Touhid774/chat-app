@@ -40,7 +40,10 @@ export const useChatStore = create((set, get) => ({
     set({ isUsersLoading: true });
     try {
       const res = await axiosInstance.get("/messages/chats");
-      set({ chats: res.data });
+      const chats = Array.isArray(res.data)
+        ? res.data
+        : res.data.chats || res.data.data || [];
+      set({ chats });
     } catch (error) {
       toast.error(error.response.data.message);
     } finally {
