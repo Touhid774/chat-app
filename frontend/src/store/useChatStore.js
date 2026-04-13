@@ -29,7 +29,10 @@ export const useChatStore = create((set, get) => ({
     set({ isUsersLoading: true });
     try {
       const res = await axiosInstance.get("/messages/contacts");
-      set({ allContacts: res.data });
+      const allContacts = Array.isArray(res.data)
+        ? res.data
+        : res.data.allContacts || res.data.data || [];
+      set({ allContacts });
     } catch (error) {
       toast.error(error.response.data.message);
     } finally {
@@ -54,7 +57,10 @@ export const useChatStore = create((set, get) => ({
     set({ isMessageLoading: true });
     try {
       const res = await axiosInstance.get(`/messages/${userId}`);
-      set({ messages: res.data });
+      const messages = Array.isArray(res.data)
+        ? res.data
+        : res.data.messages || res.data.data || [];
+      set({ messages });
     } catch (error) {
       console.log(error);
       toast.error(error.response?.data?.message || "Something went wrong");
