@@ -12,7 +12,6 @@ export const getAllContacts = async (req, res) => {
     );
     res.status(200).json(filteredUser);
   } catch (error) {
-    console.log("Error in  getAllContact:", error);
     res.status(500).json({ message: "Internal server Error" });
   }
 };
@@ -29,7 +28,6 @@ export const getMessagesByUserID = async (req, res) => {
     });
     res.status(200).json(messages);
   } catch (error) {
-    console.log("Error in getMessagesByUserID", error.message);
     res.status(500).json({ message: "Internal server Error" });
   }
 };
@@ -78,7 +76,6 @@ export const sendMessage = async (req, res, callback) => {
     callback(newMessage, "sent");
     res.status(201).json(newMessage);
   } catch (error) {
-    console.log("Error in sendMessage controller", error);
     res.status(500).json({ message: "server error" });
   }
 };
@@ -104,7 +101,6 @@ export const getChatPartners = async (req, res) => {
     }).select("-password");
     res.status(200).json(chatPartners);
   } catch (error) {
-    console.log("Error in getChatPartner controller", error.message);
     res.status(500).json({ message: "Internal server Error" });
   }
 };

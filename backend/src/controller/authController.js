@@ -89,7 +89,6 @@ export const loging = async (req, res) => {
       profilePic: user.profilePic,
     });
   } catch (error) {
-    console.error("error in login controller", error);
     return res.status(500).json({ message: "internal server error", error });
   }
 };
@@ -120,7 +119,6 @@ export const updateProfile = async (req, res) => {
 
     return res.status(200).json(updatedUser);
   } catch (error) {
-    console.log("Error in update Profile:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 };
