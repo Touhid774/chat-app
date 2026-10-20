@@ -14,15 +14,6 @@ const PORT = ENV.PORT || 3000;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const distPath = path.join(__dirname, "../../frontend/dist");
-
-if (ENV.NODE_ENV === "production") {
-  app.use(express.static(distPath));
-
-  app.get("*path", (_, res) => {
-    res.sendFile(path.join(distPath, "index.html"));
-  });
-}
 
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ limit: "15mb", extended: true }));
